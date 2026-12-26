@@ -22,6 +22,16 @@ const REQUIRED_ANCHORS: readonly string[] = [
   "sip seven gets applause",
 ];
 
+const EXPECTED_LENGTH = 127;
+
+function validateLength(text: string): void {
+  if (text.length !== EXPECTED_LENGTH) {
+    throw new Error(
+      `entry text must be exactly ${EXPECTED_LENGTH} characters, got ${text.length}`,
+    );
+  }
+}
+
 function validateWhitespace(text: string): void {
   if (text.length === 0) {
     throw new Error("entry text must not be empty");
@@ -74,6 +84,19 @@ function verifyReadBack(text: string): string {
   return reassembled;
 }
 
+function validateAsciiOnly(text: string): void {
+  for (let i = 0; i < text.length; i += 1) {
+    const code = text.charCodeAt(i);
+    if (code < 0x20 || code > 0x7e) {
+      throw new Error(
+        `entry text must be printable ASCII only, found code ${code} at index ${i}`,
+      );
+    }
+  }
+}
+
+validateLength(ENTRY_TEXT);
+validateAsciiOnly(ENTRY_TEXT);
 validateWhitespace(ENTRY_TEXT);
 validateAnchors(ENTRY_TEXT);
 
